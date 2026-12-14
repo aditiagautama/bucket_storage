@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bucket Storage - Universitas Pamulang</title>
+    <meta
+      name="description"
+      content="Aplikasi web simulasi Bucket Storage berbasis cloud untuk pengelolaan dokumen akademik institusi pendidikan (Universitas Pamulang)."
+    />
+    <meta property="og:title" content="Bucket Storage - Universitas Pamulang" />
+    <meta
+      property="og:description"
+      content="Aplikasi web simulasi Bucket Storage berbasis cloud untuk pengelolaan dokumen akademik institusi pendidikan (Universitas Pamulang)."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Sidebar Kiri -->
+      <aside class="sidebar" id="sidebar" aria-label="Daftar Bucket">
+        <div class="sidebar-top">
+          <div class="brand-block">
+            <h1 class="brand-title">Bucket Storage</h1>
+            <p class="brand-subtitle">Universitas Pamulang</p>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" id="btn-create-bucket">
+            Buat bucket
+          </button>
+
+          <nav class="bucket-nav" aria-label="Pilih Bucket">
+            <ul class="bucket-list" id="bucket-list"></ul>
+          </nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <p class="storage-summary" id="storage-summary">Total terpakai: 0 B di 5 bucket</p>
+        </div>
+      </aside>
+
+      <!-- Area Kanan (Konten Utama) -->
+      <main class="main-area">
+        <!-- Header Toolbar -->
+        <header class="workspace-header">
+          <div class="header-left">
+            <div class="bucket-heading-row">
+              <button
+                type="button"
+                class="btn-mobile-menu"
+                id="btn-mobile-menu"
+                aria-label="Buka daftar bucket"
+                aria-expanded="false"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <line x1="3" y1="12" x2="21" y2="12"></line>
+                  <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+              </button>
+              <h2 class="active-bucket-title" id="active-bucket-title">bucket-akademik</h2>
+            </div>
+            <p class="bucket-description" id="active-bucket-desc">Penyimpanan data mahasiswa</p>
+          </div>
+
+          <div class="header-actions">
+            <div class="search-box">
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                id="search-input"
+                class="search-input"
+                placeholder="Cari nama..."
+                aria-label="Cari nama file"
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                class="search-clear"
+                id="btn-clear-search"
+                aria-label="Hapus pencarian"
+                hidden
+              >
+                &times;
+              </button>
+            </div>
+
+            <button type="button" class="btn btn-secondary" id="btn-new-folder">
+              Folder baru
+            </button>
+
+            <button type="button" class="btn btn-primary" id="btn-upload-file">
+              Unggah file
+            </button>
+
+            <button type="button" class="btn btn-danger" id="btn-delete-bucket">
+              Hapus bucket
+            </button>
+
+            <input
+              type="file"
+              id="file-input"
+              multiple
+              accept=".pdf,.docx,.xlsx,.jpg,.jpeg"
+              hidden
+            />
+          </div>
+        </header>
+
+        <!-- Area Drag & Drop -->
+        <section
+          class="dropzone"
+          id="dropzone"
+          tabindex="0"
+          role="button"
+          aria-label="Area seret dan lepas untuk mengunggah file"
+        >
+          <p class="dropzone-title" id="dropzone-text">
+            Seret file ke sini untuk mengunggah ke bucket-akademik/
+          </p>
+          <p class="dropzone-hint">
+            Format yang diterima: PDF, DOCX, XLSX, JPG &middot; Klik area ini atau tombol Unggah file
+          </p>
+        </section>
+
+        <!-- Notifikasi Status / Peringatan Format -->
+        <div class="alert-banner" id="alert-banner" role="status" aria-live="polite" hidden>
+          <span class="alert-message" id="alert-message"></span>
+          <button type="button" class="alert-close" id="btn-close-alert" aria-label="Tutup pesan">&times;</button>
+        </div>
+
+        <!-- Daftar Isi Folder / Hasil Pencarian -->
+        <section class="browser-panel" aria-label="Isi Folder dan File">
+          <div class="browser-bar" id="browser-bar">
+            <div class="breadcrumb-wrap">
+              <button type="button" class="btn-back" id="btn-back-folder" hidden>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                Kembali
+              </button>
+              <nav class="breadcrumb" id="breadcrumb" aria-label="Lokasi folder"></nav>
+            </div>
+            <div class="browser-meta" id="browser-meta"></div>
+          </div>
+
+          <div class="browser-body" id="browser-body">
+            <!-- Diisi dinamis oleh script.js -->
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Backdrop Mobile Sidebar -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <!-- Modal: Buat Bucket -->
+    <div class="modal-overlay" id="modal-bucket" role="dialog" aria-modal="true" aria-labelledby="modal-bucket-title" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="modal-title" id="modal-bucket-title">Buat Bucket Baru</h3>
+          <button type="button" class="modal-close" data-close-modal="modal-bucket" aria-label="Tutup">&times;</button>
+        </div>
+        <form id="form-bucket" novalidate>
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="input-bucket-name" class="form-label">Nama Bucket</label>
+              <input
+                type="text"
+                id="input-bucket-name"
+                class="form-input"
+                placeholder="Contoh: bucket-keuangan"
+                maxlength="63"
+                required
+              />
+              <p class="form-help">Gunakan huruf kecil, angka, tanda hubung (-), atau garis bawah (_).</p>
+            </div>
+            <div class="form-group">
+              <label for="input-bucket-desc" class="form-label">Fungsi / Keterangan (opsional)</label>
+              <input
+                type="text"
+                id="input-bucket-desc"
+                class="form-input"
+                placeholder="Contoh: Penyimpanan dokumen keuangan fakultas"
+                maxlength="120"
+              />
+            </div>
+            <p class="form-error" id="error-bucket-form" hidden></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal="modal-bucket">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Bucket</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Folder Baru -->
+    <div class="modal-overlay" id="modal-folder" role="dialog" aria-modal="true" aria-labelledby="modal-folder-title" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="modal-title" id="modal-folder-title">Buat Folder Baru</h3>
+          <button type="button" class="modal-close" data-close-modal="modal-folder" aria-label="Tutup">&times;</button>
+        </div>
+        <form id="form-folder" novalidate>
+          <div class="modal-body">
+            <p class="modal-context">Lokasi: <span class="mono-path" id="modal-folder-path"></span></p>
+            <div class="form-group">
+              <label for="input-folder-name" class="form-label">Nama Folder</label>
+              <input
+                type="text"
+                id="input-folder-name"
+                class="form-input"
+                placeholder="Contoh: Data_Skripsi"
+                maxlength="80"
+                required
+              />
+              <p class="form-help">Hindari karakter garis miring (/) pada nama folder.</p>
+            </div>
+            <p class="form-error" id="error-folder-form" hidden></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal="modal-folder">Batal</button>
+            <button type="submit" class="btn btn-primary">Buat Folder</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Konfirmasi Hapus -->
+    <div class="modal-overlay" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title" hidden>
+      <div class="modal-card modal-card-sm">
+        <div class="modal-header">
+          <h3 class="modal-title" id="modal-confirm-title">Konfirmasi Hapus</h3>
+          <button type="button" class="modal-close" data-close-modal="modal-confirm" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="confirm-text" id="modal-confirm-message"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-confirm">Batal</button>
+          <button type="button" class="btn btn-danger-solid" id="btn-confirm-delete">Hapus</button>
+        </div>
+      </div>
+    </div>
+
+    <script defer src="./script.js"></script>
+  </body>
+</html>
